@@ -1,0 +1,233 @@
+# Weitere Städte für das Hauptstadtquiz. Ländercode bzw. US-FIPS, dann Städtenamen.
+AT|Graz|Salzburg|Innsbruck|Linz
+DE|Hamburg|München|Frankfurt am Main|Köln
+CH|Zürich|Genf|Basel|Lausanne
+IT|Mailand|Neapel|Florenz|Turin
+FR|Lyon|Marseille|Toulouse|Nizza
+GB|Manchester|Birmingham|Edinburgh|Liverpool
+ES|Barcelona|Valencia|Sevilla|Bilbao
+PT|Porto|Braga|Coimbra
+GR|Thessaloniki|Patras|Heraklion
+NL|Rotterdam|Den Haag|Utrecht
+SE|Göteborg|Malmö|Uppsala
+NO|Bergen|Trondheim|Stavanger
+FI|Tampere|Turku|Espoo
+DK|Aarhus|Odense|Aalborg
+PL|Krakau|Danzig|Breslau
+IE|Cork|Galway|Limerick
+BE|Antwerpen|Gent|Brügge
+HR|Split|Dubrovnik|Rijeka
+HU|Debrecen|Szeged|Pécs
+CZ|Brünn|Pilsen|Ostrava
+IS|Akureyri|Kópavogur|Hafnarfjörður
+UA|Odessa|Lwiw|Charkiw
+RO|Cluj-Napoca|Timișoara|Brașov
+BG|Plowdiw|Warna|Burgas
+SI|Maribor|Koper|Celje
+SK|Košice|Prešov|Nitra
+RS|Novi Sad|Niš|Kragujevac
+LU|Esch an der Alzette|Differdingen|Düdelingen
+EE|Tartu|Narva|Pärnu
+LV|Daugavpils|Liepāja|Jelgava
+LT|Kaunas|Klaipėda|Šiauliai
+AL|Durrës|Vlora|Shkodra
+BA|Mostar|Banja Luka|Tuzla
+BY|Gomel|Brest|Grodno
+MK|Bitola|Ohrid|Kumanovo
+ME|Nikšić|Budva|Kotor
+MD|Bălți|Cahul|Orhei
+MT|Mdina|Sliema|Birkirkara
+LI|Schaan|Balzers|Triesen
+AD|Encamp|Escaldes-Engordany|La Massana
+SM|Serravalle|Borgo Maggiore|Domagnano
+JP|Osaka|Kyōto|Yokohama|Nagoya
+CN|Shanghai|Guangzhou|Shenzhen|Chengdu
+IN|Mumbai|Kolkata|Chennai|Bengaluru
+TR|Istanbul|Izmir|Antalya|Bursa
+RU|Sankt Petersburg|Kasan|Nowosibirsk
+KR|Busan|Incheon|Daegu
+TH|Chiang Mai|Pattaya|Phuket
+AE|Dubai|Schardscha|Al-Ain
+SA|Dschidda|Mekka|Medina
+VN|Ho-Chi-Minh-Stadt|Đà Nẵng|Huế
+IR|Isfahan|Maschhad|Schiras
+IQ|Basra|Mossul|Erbil
+PK|Karatschi|Lahore|Rawalpindi
+MN|Erdenet|Darchan|Tschoibalsan
+KZ|Almaty|Schymkent|Qaraghandy
+PH|Quezon City|Cebu City|Davao City
+NP|Pokhara|Lalitpur|Biratnagar
+MY|George Town|Malakka|Johor Bahru
+CY|Limassol|Larnaka|Paphos
+KP|Hamhŭng|Ch’ŏngjin|Wŏnsan
+QA|Ar-Rayyan|Al-Chaur|Al-Wakra
+SY|Aleppo|Homs|Latakia
+JO|Akaba|Irbid|Zarqa
+LB|Tripoli|Sidon|Tyros
+OM|Salala|Sohar|Nizwa
+KW|Al-Ahmadi|Hawalli|Salmiya
+AF|Kandahar|Herat|Masar-e Scharif
+BD|Chittagong|Khulna|Sylhet
+BT|Paro|Punakha|Phuentsholing
+BN|Kuala Belait|Seria|Tutong
+MM|Yangon|Mandalay|Bago
+LA|Luang Prabang|Pakse|Savannakhet
+KH|Siem Reap|Battambang|Sihanoukville
+KG|Osch|Dschalal-Abad|Karakol
+TJ|Chudschand|Kulob|Bokhtar
+AM|Gjumri|Wanadsor|Goris
+UZ|Samarkand|Buchara|Chiwa
+TM|Türkmenabat|Mary|Daşoguz
+GE|Batumi|Kutaissi|Rustawi
+AZ|Gəncə|Sumqayıt|Şəki
+TL|Baucau|Maliana|Suai
+BH|Muharraq|Riffa|Hamad Town
+MV|Addu City|Fuvahmulah|Kulhudhuffushi
+EG|Alexandria|Gizeh|Luxor
+MA|Casablanca|Marrakesch|Fès
+KE|Mombasa|Kisumu|Nakuru
+TN|Sfax|Sousse|Kairouan
+DZ|Oran|Constantine|Annaba
+MG|Toamasina|Antsirabe|Mahajanga
+GH|Kumasi|Tamale|Takoradi
+ET|Dire Dawa|Gondar|Mekele
+NG|Lagos|Kano|Ibadan
+CM|Douala|Garoua|Bamenda
+TZ|Daressalam|Arusha|Mwanza
+NA|Swakopmund|Walvis Bay|Rundu
+SN|Saint-Louis|Thiès|Touba
+LY|Bengasi|Misrata|Sabha
+AO|Huambo|Lobito|Benguela
+UG|Entebbe|Jinja|Gulu
+BJ|Cotonou|Parakou|Abomey
+BF|Bobo-Dioulasso|Koudougou|Ouahigouya
+BI|Bujumbura|Ngozi|Muyinga
+BW|Francistown|Maun|Lobatse
+CF|Bimbo|Berbérati|Bouar
+CG|Pointe-Noire|Dolisie|Nkayi
+CD|Lubumbashi|Goma|Kisangani
+CI|Abidjan|Bouaké|Korhogo
+CV|Mindelo|Assomada|Espargos
+DJ|Ali Sabieh|Tadjoura|Obock
+ER|Massaua|Keren|Assab
+GA|Port-Gentil|Franceville|Oyem
+GM|Serekunda|Brikama|Bakau
+GN|Kankan|Kindia|Labé
+GW|Bafatá|Gabú|Cacheu
+KM|Mutsamudu|Fomboni|Domoni
+LR|Buchanan|Gbarnga|Kakata
+LS|Teyateyaneng|Mafeteng|Leribe
+ML|Timbuktu|Sikasso|Gao
+MR|Nouadhibou|Kiffa|Rosso
+MU|Beau Bassin-Rose Hill|Curepipe|Vacoas-Phoenix
+MW|Blantyre|Mzuzu|Zomba
+MZ|Beira|Nampula|Matola
+NE|Zinder|Maradi|Agadez
+RW|Huye|Rubavu|Musanze
+SC|Anse Royale|Beau Vallon|Takamaka
+SL|Bo|Kenema|Makeni
+SO|Kismaayo|Baidoa|Bosaso
+SS|Wau|Malakal|Bor
+ST|Santo António|Neves|Trindade
+TD|Moundou|Sarh|Abéché
+TG|Sokodé|Kara|Kpalimé
+ZM|Ndola|Kitwe|Livingstone
+ZW|Bulawayo|Mutare|Gweru
+US|New York City|Los Angeles|Chicago|Philadelphia
+CA|Toronto|Montreal|Vancouver|Québec
+MX|Guadalajara|Monterrey|Puebla
+CU|Santiago de Cuba|Santa Clara|Camagüey
+JM|Montego Bay|Spanish Town|Portmore
+PA|Colón|David|Santiago de Veraguas
+CR|Cartago|Alajuela|Heredia
+DO|Santiago de los Caballeros|La Romana|Puerto Plata
+HT|Cap-Haïtien|Gonaïves|Jacmel
+HN|San Pedro Sula|La Ceiba|Choloma
+NI|León|Granada|Masaya
+GT|Antigua Guatemala|Quetzaltenango|Escuintla
+SV|Santa Ana|San Miguel|Soyapango
+BZ|Belize City|San Ignacio|Orange Walk Town
+BS|Freeport|Marsh Harbour|West End
+TT|San Fernando|Chaguanas|Arima
+BB|Speightstown|Holetown|Oistins
+AG|All Saints|Liberta|English Harbour
+DM|Portsmouth|Marigot|Mahaut
+GD|Grenville|Gouyave|Sauteurs
+KN|Charlestown|Sandy Point Town|Dieppe Bay Town
+LC|Soufrière|Vieux Fort|Gros Islet
+VC|Georgetown|Barrouallie|Chateaubelair
+AR|Córdoba|Rosario|Mendoza
+BR|Rio de Janeiro|São Paulo|Salvador|Belo Horizonte
+CL|Valparaíso|Concepción|Antofagasta
+CO|Medellín|Cali|Cartagena
+PE|Cusco|Arequipa|Trujillo
+UY|Salto|Paysandú|Punta del Este
+VE|Maracaibo|Valencia|Barquisimeto
+EC|Guayaquil|Cuenca|Loja
+BO|Santa Cruz de la Sierra|Cochabamba|Potosí
+PY|Ciudad del Este|Encarnación|San Lorenzo
+SR|Lelydorp|Nieuw Nickerie|Moengo
+GY|Linden|New Amsterdam|Bartica
+AU|Sydney|Melbourne|Brisbane|Perth
+NZ|Auckland|Christchurch|Dunedin
+PG|Lae|Madang|Mount Hagen
+FJ|Nadi|Lautoka|Labasa
+FM|Weno|Kolonia|Tofol
+KI|Betio|Bikenibeu|Teaoraereke
+MH|Ebeye|Jabor|Laura
+PW|Koror|Airai|Melekeok
+SB|Gizo|Auki|Noro
+TO|Neiafu|Pangai|Haveluloto
+TV|Nanumea|Nui|Vaitupu
+VU|Luganville|Isangel|Lakatoro
+WS|Salelologa|Vaitele|Faleasiu
+01|Birmingham|Mobile|Huntsville
+02|Anchorage|Fairbanks|Sitka
+04|Tucson|Mesa|Scottsdale
+05|Fayetteville|Fort Smith|Jonesboro
+06|Los Angeles|San Francisco|San Diego
+08|Colorado Springs|Boulder|Aurora
+09|New Haven|Stamford|Bridgeport
+10|Wilmington|Newark|Milford
+12|Miami|Orlando|Jacksonville
+13|Savannah|Augusta|Macon
+15|Hilo|Kailua|Kahului
+16|Idaho Falls|Nampa|Meridian
+17|Chicago|Peoria|Rockford
+18|Fort Wayne|Evansville|South Bend
+19|Cedar Rapids|Davenport|Iowa City
+20|Wichita|Kansas City|Overland Park
+21|Louisville|Lexington|Bowling Green
+22|New Orleans|Shreveport|Lafayette
+23|Portland|Bangor|Lewiston
+24|Baltimore|Frederick|Rockville
+25|Cambridge|Springfield|Worcester
+26|Detroit|Grand Rapids|Ann Arbor
+27|Minneapolis|Duluth|Rochester
+28|Gulfport|Biloxi|Hattiesburg
+29|St. Louis|Kansas City|Springfield
+30|Billings|Missoula|Bozeman
+31|Omaha|Bellevue|Grand Island
+32|Las Vegas|Reno|Henderson
+33|Manchester|Nashua|Portsmouth
+34|Newark|Jersey City|Atlantic City
+35|Albuquerque|Roswell|Las Cruces
+36|New York City|Buffalo|Rochester
+37|Charlotte|Durham|Greensboro
+38|Fargo|Grand Forks|Minot
+39|Cleveland|Cincinnati|Toledo
+40|Tulsa|Norman|Lawton
+41|Portland|Eugene|Bend
+42|Philadelphia|Pittsburgh|Allentown
+44|Newport|Warwick|Cranston
+45|Charleston|Greenville|Myrtle Beach
+46|Sioux Falls|Rapid City|Aberdeen
+47|Memphis|Knoxville|Chattanooga
+48|Houston|Dallas|San Antonio
+49|Provo|Ogden|St. George
+50|Burlington|Rutland|Barre
+51|Alexandria|Virginia Beach|Norfolk
+53|Seattle|Spokane|Tacoma
+54|Huntington|Morgantown|Wheeling
+55|Milwaukee|Green Bay|Kenosha
+56|Casper|Laramie|Gillette

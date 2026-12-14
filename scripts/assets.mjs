@@ -1,8 +1,9 @@
 import { mkdirSync, copyFileSync, readFileSync, writeFileSync } from 'node:fs'
-import { feature } from 'topojson-client'
-import { geoAzimuthalEqualArea, geoCentroid, geoIdentity, geoMercator, geoPath } from 'd3-geo'
+import { feature, neighbors } from 'topojson-client'
+import { geoAzimuthalEqualArea, geoCentroid, geoDistance, geoIdentity, geoMercator, geoPath } from 'd3-geo'
 import world from 'world-atlas/countries-50m.json' with { type: 'json' }
 import usa from 'us-atlas/states-albers-10m.json' with { type: 'json' }
+import stateCapitals from './state-capitals.json' with { type: 'json' }
 
 const out = 'public/generated'
 for (const dir of ['src/generated', out + '/flags', out + '/outlines', out + '/licenses']) {
@@ -30,8 +31,53 @@ const states = feature(usa, usa.objects.states).features.filter(f => f.id !== '1
 const easyStates = '02 04 06 08 12 13 15 17 22 26 32 36 41 48 53'.split(' ')
 const mediumStates = '01 05 16 18 20 21 23 25 27 28 29 30 34 35 37 39 42 47 49 51 55'.split(' ')
 const stateList = states.map(({ id, properties }) => ({
-  id, name: properties.name, level: easyStates.includes(id) ? 1 : mediumStates.includes(id) ? 2 : 3,
+  id, name: properties.name, capital: stateCapitals[properties.name],
+  level: easyStates.includes(id) ? 1 : mediumStates.includes(id) ? 2 : 3,
 }))
+
+// Derive real land borders from shared atlas arcs. Islands and places with
+// fewer than three neighbors get the nearest other places as fallbacks.
+const cities = new Map(readFileSync('scripts/cities.txt','utf8').split(/\r?\n/)
+  .filter(line => line.includes('|')).map(line => {
+    const [code,...names] = line.split('|')
+    return [code,names]
+  }))
+function addAlternatives(places, topology, features, isUS) {
+  const adjacent = neighbors(topology.geometries)
+  const byCode = new Map(places.map(p => [p.number ?? p.id, p]))
+  const distance = isUS ? (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1]) : geoDistance
+  const centers = new Map()
+  const paths = geoPath()
+  for (const [i,f] of features.entries()) {
+    const place = byCode.get(f.id)
+    if (!place || centers.has(place)) continue
+    centers.set(place, isUS ? paths.centroid(f) : geoCentroid(f))
+    place.borders = adjacent[i].map(j => byCode.get(features[j].id))
+      .filter(p => p && p !== place && !(['FRBR','BRFR','FRSR','SRFR'].includes(place.id+p.id)))
+      .map(p => p.id)
+  }
+  if (!isUS) {
+    // Narrow crossings omitted at atlas scale, and Somaliland is a separate
+    // polygon in Natural Earth. Include these borders in both directions.
+    const byId = new Map(places.map(p => [p.id, p]))
+    for (const [a,b] of [['BW','ZM'],['DJ','SO']]) {
+      if (!byId.get(a).borders.includes(b)) byId.get(a).borders.push(b)
+      if (!byId.get(b).borders.includes(a)) byId.get(b).borders.push(a)
+    }
+    centers.set(byId.get('TV'),[179.2,-8.5])
+  }
+  for (const place of places) {
+    if (!place.capital) continue
+    place.cities = cities.get(place.id) || []
+    const center = centers.get(place)
+    place.borders ??= []
+    const dist = p => distance(center, centers.get(p))
+    place.nearby = places.filter(p => p !== place && p.capital && !place.borders.includes(p.id))
+      .sort((a,b) => dist(a) - dist(b)).slice(0,5).map(p => p.id)
+  }
+}
+addAlternatives(countries, world.objects.countries, worldFeatures, false)
+addAlternatives(stateList, usa.objects.states, feature(usa, usa.objects.states).features, true)
 
 // Remove distant overseas parts so the principal shape stays large on a phone.
 const mainland = {
@@ -81,7 +127,8 @@ function writeRegion(name, features, projection) {
       const [x,y] = path.centroid(f).map(Math.round)
       ring = `<circle cx="${x}" cy="${y}" r="22" fill="none" stroke="#d84228" stroke-width="3"/>`
     }
-    paths.push(`<g${id ? ' id="' + id + '"' : ''}><path d="${d}"/>${ring}</g>`)
+    const shapeId = name === 'USA' ? ` id="state-${id}"` : ''
+    paths.push(`<g${id ? ' id="' + id + '"' : ''}><path${shapeId} d="${d}"/>${ring}</g>`)
   }
   writeFileSync(out + '/' + name + '.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
     <style>g{fill:#8bb4dc;stroke:white;stroke-width:2;stroke-linejoin:round}g:target{fill:#ff633e;stroke:#dd4824}circle{display:none}g:target circle{display:block}

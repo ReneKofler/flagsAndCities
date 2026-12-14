@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ArrowRight, ChartNoAxesColumn, Check, ChevronRight, Dices, Flag, Globe2,
+  ArrowLeft, ArrowRight, ChartNoAxesColumn, Check, ChevronRight, Dices, Flag, Globe2,
   House, Minus, Moon, Play, Plus, RotateCcw, Sun, Target, Trophy, Volume2, VolumeX, X,
 } from 'lucide-react'
 import {
-  answerQuestion, illustration, modes, nextQuestion, optionLabel, updateStats,
-  type Mode, type Place, type Round, type Settings, type Stats,
+  answerQuestion, illustration, modes, newEndless, nextQuestion, optionLabel, updateStats,
+  type Endless, type Mode, type Place, type Round, type Score, type Settings, type Stats,
 } from './game.ts'
+import { EndlessQuiz, StateOptions } from './StateGames'
 import { Scenery, Sparkles } from './Scenery'
 import { play } from './sound'
 import '@fontsource-variable/nunito'
@@ -17,7 +18,10 @@ import './style.css'
 const modeKeys = Object.keys(modes) as Mode[]
 const levels = ['Leicht', 'Mittel', 'Schwer']
 const defaults = { goal: 10, level: 1, guessCity: false }
-type Panel = Mode | 'stats' | 'leave'
+const tiles = { ...modes, maps: {title:'Karten', description:'Länderumrisse & US-Staaten'} }
+const homeModes = ['flags','capitals','maps','continents','neighbors','facts'] as const
+type Tile = keyof typeof tiles
+type Panel = Tile | 'stats' | 'leave'
 
 function useLocal<T>(key: string, initial: T) {
   const [value, set] = useState<T>(() => {
@@ -31,14 +35,15 @@ function useLocal<T>(key: string, initial: T) {
   return [value, set] as const
 }
 
-function Artwork({ mode }: { mode: Mode }) {
+function Artwork({ mode }: { mode: Tile }) {
   return <div className={'art ' + mode}>
     <Sparkles/>
-    <img src={'./art/' + mode + '.webp'} alt="" draggable="false"/>
+    {mode === 'maps' ? <><img src="./art/outlines.webp" alt=""/><img src="./art/states.webp" alt=""/></>
+      : <img src={'./art/' + mode + '.webp'} alt="" draggable="false"/>}
   </div>
 }
 
-function Home({ open }: { open: (mode: Mode) => void }) {
+function Home({ open }: { open: (mode: Tile) => void }) {
   return <main className="home">
     <Scenery/>
     <div className="intro">
@@ -46,10 +51,10 @@ function Home({ open }: { open: (mode: Mode) => void }) {
       <p>Wähle deinen Spielmodus</p>
     </div>
     <div className="cards">
-      {modeKeys.map(mode => <button key={mode} className={'card ' + mode} onClick={() => open(mode)}>
+      {homeModes.map(mode => <button key={mode} className={'card ' + mode} onClick={() => open(mode)}>
         <Artwork mode={mode}/>
         <div className="card-text">
-          <div><h2>{modes[mode].title}</h2><p>{modes[mode].description}</p></div>
+          <div><h2>{tiles[mode].title}</h2><p>{tiles[mode].description}</p></div>
           <span className="arrow"><ChevronRight strokeWidth={3.2} size={22}/></span>
         </div>
       </button>)}
@@ -58,6 +63,18 @@ function Home({ open }: { open: (mode: Mode) => void }) {
       <Dices size={23} strokeWidth={2.5}/> Zufälliger Modus
     </button>
   </main>
+}
+
+function MapPicker({ select }: { select: (mode: Mode) => void }) {
+  return <section className="map-picker">
+    <h2 id="modal-heading">Karten</h2>
+    {(['outlines','states'] as const).map(mode =>
+      <button key={mode} className={'card '+mode} onClick={()=> select(mode)}>
+        <Artwork mode={mode}/>
+        <div className="card-text"><div><h2>{modes[mode].title}</h2>
+          <p>{modes[mode].description}</p></div><span className="arrow"><ChevronRight/></span></div>
+      </button>)}
+  </section>
 }
 
 function Modal({ close, children }: { close: () => void; children: ReactNode }) {
@@ -76,15 +93,23 @@ function Modal({ close, children }: { close: () => void; children: ReactNode }) 
   </dialog>
 }
 
-function Setup({ mode, settings, start }: { mode: Mode; settings: Settings; start: (s: Settings) => void }) {
+function Setup({ mode, settings, start, saved }: {
+  mode: Mode; settings: Settings; start: (s: Settings, reset?: boolean) => void; saved: number
+}) {
   const [level, setLevel] = useState(settings.level)
   const [goal, setGoal] = useState(String(settings.goal))
   const [guessCity, setGuessCity] = useState(settings.guessCity)
-  const valid = Number.isInteger(+goal) && +goal >= 1 && +goal <= 100
-  return <form onSubmit={e => { e.preventDefault(); if (valid) start({level, goal: +goal, guessCity}) }}>
+  const [variant, setVariant] = useState(settings.stateGame ?? 'map')
+  const stateGame = mode === 'states' ? variant : undefined
+  const allStates = stateGame && stateGame !== 'map'
+  const resume = stateGame === 'endless' && saved > 0
+  const valid = allStates || (Number.isInteger(+goal) && +goal >= 1 && +goal <= 100)
+  const config = {level, goal: allStates ? settings.goal : +goal, guessCity, stateGame}
+  return <form onSubmit={e => { e.preventDefault(); if (valid) start(config) }}>
     <Artwork mode={mode}/>
     <div className="form-content">
       <h2 id="modal-heading">{modes[mode].title}</h2>
+      {stateGame && <StateOptions variant={stateGame} select={setVariant} saved={saved}/>}
       {mode === 'capitals' && <fieldset>
         <legend>Was möchtest du erraten?</legend>
         <div className="segments">
@@ -92,7 +117,7 @@ function Setup({ mode, settings, start }: { mode: Mode; settings: Settings; star
             aria-pressed={guessCity === !!i} onClick={() => setGuessCity(!!i)}>{label}</button>)}
         </div>
       </fieldset>}
-      <fieldset>
+      {!allStates && <><fieldset>
         <legend>Schwierigkeit</legend>
         <div className="segments">
           {levels.map((label,i) => <button type="button" key={label} aria-pressed={level === i+1}
@@ -104,7 +129,7 @@ function Setup({ mode, settings, start }: { mode: Mode; settings: Settings; star
         <div className="goal">
           {[5,10,20].map(n => <button key={n} type="button" onClick={() => setGoal(String(n))}
             aria-pressed={+goal === n}>{n}</button>)}
-          <div className="stepper">
+          <div className={'stepper' + (valid && ![5,10,20].includes(+goal) ? ' custom' : '')}>
             <button type="button" aria-label="Ziel verringern" disabled={+goal <= 1}
               onClick={() => setGoal(String(Math.min(+goal - 1,100)))}><Minus size={18}/></button>
             <input aria-label="Rundenziel" inputMode="numeric" pattern="[0-9]*" maxLength={3}
@@ -114,44 +139,66 @@ function Setup({ mode, settings, start }: { mode: Mode; settings: Settings; star
           </div>
         </div>
         {!valid && <p role="alert">Wähle eine Zahl von 1 bis 100.</p>}
-      </fieldset>
-      <button type="submit" className="primary" disabled={!valid}><Play size={19} fill="currentColor"/>Runde starten</button>
+      </fieldset></>}
+      <button type="submit" className="primary" disabled={!valid}><Play size={19} fill="currentColor"/>
+        {resume ? 'Fortsetzen' : 'Runde starten'}</button>
+      {resume && <button className="secondary" type="button" onClick={() => start(config, true)}>Neu anfangen</button>}
     </div>
   </form>
 }
 
 function Statistics({ stats }: { stats: Stats }) {
   const completed = Object.values(stats).reduce((sum, s) => sum + s.completed, 0)
-  return <section className="summary">
+  const rate = (score?: Score) => score?.attempts ? Math.round(score.correct/score.attempts*100)+' %' : '–'
+  const hasLegacy = modeKeys.some(mode => {
+    const row = stats[mode]
+    return row && row.completed > Object.values(row.levels ?? {}).reduce((sum,s) => sum+s.completed, 0)
+  })
+  return <section className="summary stats">
     <Trophy className="trophy" size={54}/>
     <h2 id="modal-heading">Deine Statistik</h2>
     <p>{completed ? completed + (completed === 1 ? ' Runde gespielt' : ' Runden gespielt') : 'Hier siehst du deine abgeschlossenen Runden.'}</p>
-    <ul>{modeKeys.map(mode => {
-      const row = stats[mode]
-      return <li key={mode}><img width="40" height="38" alt="" src={'./art/'+mode+'.webp'}/>
-        {modes[mode].title} <strong>{row ? Math.round(row.correct/row.attempts*100)+' %' : '–'}</strong>
-      </li>
-    })}</ul>
-    <p>Trefferquote pro Spielmodus auf diesem Gerät</p>
+    <table aria-label="Trefferquote nach Schwierigkeit">
+      <thead><tr><th>Spielmodus</th>{levels.map(l => <th key={l}>{l}</th>)}<th>Gesamt</th></tr></thead>
+      <tbody>{modeKeys.map(mode => {
+        const row = stats[mode]
+        return <tr key={mode}>
+          <th scope="row">{mode === 'states' ? 'USA · Karte' : modes[mode].title}</th>
+          {levels.map((l,i) => <td key={l}>{rate(row?.levels?.[i+1])}</td>)}
+          <td>{rate(row)}</td>
+        </tr>
+      })}
+      <tr className="all-states"><th colSpan={5}>Alle 50 Bundesstaaten · ohne Stufen</th></tr>
+      <tr><th colSpan={4} scope="row">USA · Endlos</th><td>{rate(stats['states.endless'])}</td></tr>
+      <tr><th colSpan={4} scope="row">USA · Hauptstädte</th><td>{rate(stats['states.capitals'])}</td></tr>
+      </tbody>
+    </table>
+    <p>Trefferquote auf diesem Gerät</p>
+    {hasLegacy && <p>Frühere Runden ohne gespeicherte Stufe zählen nur für „Gesamt“.</p>}
   </section>
 }
 
 function Quiz({ round, answer, proceed }: { round: Round; answer: (p: Place) => void; proceed: () => void }) {
-  const { mode, target, correct, goal, guessCity, attempts, answer: picked } = round
-  const won = picked === target
+  const { mode, target, solution, correct, goal, guessCity, attempts, answer: picked } = round
+  const won = picked === solution
   const src = illustration(round)
+  const capitals = round.stateGame === 'capitals'
   const prompt = {
     flags: 'Welche Flagge gehört zu diesem Land?',
     capitals: guessCity ? 'Wie heißt die Hauptstadt?' : 'Zu welchem Land gehört diese Hauptstadt?',
     outlines: 'Welches Land ist das?',
     continents: 'Welches Land ist markiert?',
-    states: 'Welcher Bundesstaat ist markiert?',
+    states: capitals ? 'Wie heißt die Hauptstadt von ' + target.name + '?' : 'Welcher Bundesstaat ist markiert?',
+    neighbors: 'Welches Land teilt eine Landgrenze mit diesem Staat?',
+    facts: target.category,
   }[mode]
   const progress = correct / goal * 100
   const next = useRef<HTMLButtonElement>(null)
-  useEffect(() => { if (picked) next.current?.focus({preventScroll:true}) }, [picked])
+  useEffect(() => {
+    if (picked && window.matchMedia('(pointer: fine)').matches) next.current?.focus({preventScroll:true})
+  }, [picked])
   return <main className="quiz panel">
-    <div className="quiz-top"><span>{modes[mode].title} · {levels[round.level-1]}</span>
+    <div className="quiz-top"><span>{capitals ? 'USA · Hauptstädte' : modes[mode].title + ' · ' + levels[round.level-1]}</span>
       <strong><Target size={19}/> {correct} / {goal}</strong>
     </div>
     <div className="track"><div style={{width: progress+'%'}}/></div>
@@ -162,34 +209,39 @@ function Quiz({ round, answer, proceed }: { round: Round; answer: (p: Place) => 
           {mode === 'continents' && <figcaption><Globe2 size={15}/>{target.region}</figcaption>}</figure>
       </> : <>
         <p>{prompt}</p>
-        <h1>{mode === 'capitals' && !guessCity ? target.capital : target.name}</h1>
+        <h1 className={mode==='facts' ? 'fact-question' : undefined}>
+          {target.question ?? (mode === 'capitals' && !guessCity ? target.capital : target.name)}
+        </h1>
       </>}
+    </div>
+    <div className="feedback">
+      <strong role="status" className={picked ? won ? 'positive' : 'negative' : ''}>
+        {!picked ? 'Wähle eine Antwort' : won ? 'Richtig!' : <>Leider falsch<span className="sr-only">. Richtig wäre {optionLabel(round, solution)}.</span></>}
+      </strong>
+      <button ref={next} className="primary" disabled={!picked} onClick={proceed}>
+        {correct === goal ? 'Zum Ergebnis' : 'Weiter'} <ArrowRight size={20}/>
+      </button>
     </div>
     <div className={'answers ' + mode} key={attempts - Number(!!picked)}>
       {round.options.map((place,i) => {
-        const right = picked && target === place
+        const right = picked && solution === place
         const wrong = picked === place && !right
         const label = optionLabel(round, place)
         return <button key={place.id} disabled={!!picked} onClick={() => answer(place)}
           className={right ? 'right' : wrong ? 'wrong' : ''}>
           {mode === 'flags' ? <><img src={'./generated/flags/'+place.id+'.svg'} alt={'Flagge '+(i+1)}/>
-            {picked && <small>{label}</small>}</> : label}
+            <small>{picked ? label : String.fromCharCode(65+i)}</small></> : label}
           {(right || wrong) && <span className="badge">{right ? <Check size={18}/> : <X size={18}/>}</span>}
         </button>
       })}
-    </div>
-    <div className="feedback" aria-live="polite">
-      {picked && <>
-        <strong className={won ? 'positive' : 'negative'}>{won ? 'Richtig!' : 'Richtig wäre ' + optionLabel(round, target) + '.'}</strong>
-        <button ref={next} className="primary" onClick={proceed}>{correct === goal ? 'Zum Ergebnis' : 'Weiter'} <ArrowRight size={20}/></button>
-      </>}
     </div>
   </main>
 }
 
 function App() {
   const [panel, setPanel] = useState<Panel>()
-  const [round, setRound] = useState<Round>()
+  const [round, setRound] = useState<Round | Endless>()
+  const [saved, saveEndless] = useLocal<Endless | null>('states.endless', null)
   const [finished, setFinished] = useState(false)
   const leaving = useRef(false)
   const [sound, setSound] = useLocal('sound', true)
@@ -215,12 +267,16 @@ function App() {
     history.pushState({geo:'panel'}, '')
     setPanel(value)
   }
-  function start(mode: Mode, s: Settings) {
-    saveSettings({ ...settings, [mode]: {goal:s.goal, level:s.level, guessCity:s.guessCity} })
+  function start(mode: Mode, s: Settings, reset = false) {
+    const config = {goal:s.goal, level:s.level, guessCity:s.guessCity, stateGame:s.stateGame}
+    if (!reset) saveSettings({ ...settings, [mode]: config })
     history.replaceState({geo:'round'}, '')
     setPanel(undefined)
     setFinished(false)
-    setRound(nextQuestion(mode, {goal:s.goal, level:s.level, guessCity:s.guessCity}))
+    if (s.stateGame === 'endless') {
+      if (reset) saveEndless(null)
+      setRound(!reset && saved ? saved : newEndless())
+    } else setRound(nextQuestion(mode, config))
     window.scrollTo(0,0)
   }
 
@@ -242,16 +298,26 @@ function App() {
     return () => window.removeEventListener('popstate', back)
   }, [round, panel, finished])
 
-  function answer(place: Place) {
-    if (!round || round.answer) return
-    const updated = answerQuestion(round, place)
+  function record(updated: Round | Endless) {
+    if (!round) return
     setRound(updated)
     const done = updated.correct === round.goal
+    if ('found' in updated) {
+      saveEndless(done ? null : updated)
+      if (done) {
+        setFinished(true)
+        window.scrollTo(0,0)
+      }
+    }
     if (done) setStats(updateStats(stats, updated))
-    if (sound) play(done ? [523,659,784,1047] : place === round.target ? [523,784] : [294,220])
+    if (sound) play(done ? [523,659,784,1047] : updated.correct > round.correct ? [523,784] : [294,220])
+  }
+  function answer(place: Place) {
+    if (!round || 'found' in round || round.answer) return
+    record(answerQuestion(round, place))
   }
   function proceed() {
-    if (!round) return
+    if (!round || 'found' in round || !round.answer) return
     if (round.correct === round.goal) setFinished(true)
     else setRound(nextQuestion(round.mode, round, round))
     window.scrollTo(0,0)
@@ -279,21 +345,29 @@ function App() {
     {!round ? <Home open={openPanel}/> : finished ?
       <main className="summary panel">
         <Trophy className="trophy" size={72}/><h1>Ziel erreicht!</h1>
-        <p>{modes[round.mode].title} · {levels[round.level-1]}</p>
+        <p>{round.stateGame === 'endless' ? 'USA · Endlos' : round.stateGame === 'capitals'
+          ? 'USA · Hauptstädte' : modes[round.mode].title + ' · ' + levels[round.level-1]}</p>
         <div className="score">{Math.round(round.correct/round.attempts*100)} %</div>
-        <p>{round.correct} von {round.attempts} richtig beantwortet</p>
-        <button className="primary" onClick={() => start(round.mode, round)}><RotateCcw size={20}/>Nochmal spielen</button>
+        <p>{'found' in round ? 'Alle 50 Bundesstaaten gefunden!' : round.correct + ' von ' + round.attempts + ' richtig beantwortet'}</p>
+        <button className="primary" onClick={() => start(round.mode, round, true)}><RotateCcw size={20}/>Nochmal spielen</button>
         <button className="secondary" onClick={exitRound}><House size={20}/>Zur Spielauswahl</button>
-      </main> : <Quiz round={round} answer={answer} proceed={proceed}/>}
+      </main> : 'found' in round ? <EndlessQuiz round={round} update={record}/> :
+        <Quiz round={round} answer={answer} proceed={proceed}/>}
     {panel && <Modal close={closePanel}>
-      {panel === 'stats' ? <Statistics stats={stats}/> : panel === 'leave' ?
+      {panel === 'maps' ? <MapPicker select={setPanel}/> : panel === 'stats' ? <Statistics stats={stats}/> : panel === 'leave' ?
         <section className="summary">
           <Flag size={40}/><h2 id="modal-heading">Runde beenden?</h2>
-          <p>{round?.correct === round?.goal ? 'Dein Ergebnis wurde gespeichert.' : 'Dein Fortschritt in dieser Runde geht verloren.'}</p>
+          <p>{round?.stateGame === 'endless' ? 'Du kannst diese Runde später hier fortsetzen.' :
+            round?.correct === round?.goal ? 'Dein Ergebnis wurde gespeichert.' : 'Dein Fortschritt in dieser Runde geht verloren.'}</p>
           <button className="primary" onClick={closePanel}>Weiterspielen</button>
           <button className="secondary" onClick={() => { leaving.current = true; history.back() }}>Runde beenden</button>
         </section> :
-        <Setup mode={panel} settings={settings[panel] ?? defaults} start={s => start(panel, s)}/>}
+        <>
+          {(panel==='outlines' || panel==='states') &&
+            <button className="icon close back" aria-label="Zur Kartenauswahl" onClick={()=>setPanel('maps')}><ArrowLeft/></button>}
+          <Setup key={panel} mode={panel} settings={settings[panel] ?? defaults} saved={saved?.correct ?? 0}
+            start={(s,reset) => start(panel, s, reset)}/>
+        </>}
     </Modal>}
   </>
 }
