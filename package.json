@@ -1,0 +1,39 @@
+{
+  "name": "flagsandcities",
+  "version": "1.0.0",
+  "scripts": {
+    "assets": "node scripts/assets.mjs",
+    "dev": "npm run assets && vite",
+    "build": "npm run assets && tsc --noEmit && vite build",
+    "test": "npm run assets && node --experimental-strip-types --test tests/game.test.mjs",
+    "test:ui": "node tests/ui.mjs",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ReneKofler/flagsAndCities.git"
+  },
+  "dependencies": {
+    "@fontsource-variable/baloo-2": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "d3-geo": "^3.1.2",
+    "flag-icons": "^7.8.0",
+    "playwright": "^1.66.0",
+    "topojson-client": "^3.1.0",
+    "typescript": "^5.9.3",
+    "us-atlas": "^3.0.1",
+    "vite": "^6.4.6",
+    "world-atlas": "^2.0.2"
+  },
+  "private": true,
+  "type": "module"
+}
