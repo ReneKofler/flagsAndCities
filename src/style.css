@@ -408,3 +408,15 @@ figcaption { position: absolute; background: #ffffffed; left: 5px; bottom: 5px; 
   .stats :is(th,td) { padding-block: 7px }
   .stats .trophy { width: 38px; height: 38px }
 }
+.continent-variants button { display: flex; align-items: center; justify-content: center; gap: 7px }
+.segments.regions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px }
+.segments.regions button { height: 58px; font-size: clamp(14px,4vw,16px) }
+.regions small { display: block; font-size: 12px; font-weight: 700 }
+form:has(.regions) .art { height: clamp(72px,12svh,110px) }
+form:has(.regions) .variant-info { font-size: 14px; margin-top: 12px }
+@media (max-height: 780px) {
+  form:has(.regions) .form-content { padding-block: 14px }
+  form:has(.regions) fieldset { margin-top: 12px }
+  form:has(.regions) .primary { margin-top: 15px }
+  .segments.regions button { height: 50px }
+}

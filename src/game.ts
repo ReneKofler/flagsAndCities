@@ -5,7 +5,7 @@ export const modes = {
   flags: { title: 'Flaggen', description: 'Finde die passende Flagge.' },
   capitals: { title: 'Hauptstädte', description: 'Ordne Stadt und Land zu.' },
   outlines: { title: 'Länderumrisse', description: 'Erkenne das Land am Umriss.' },
-  continents: { title: 'Kontinentkarte', description: 'Welches Land ist markiert?' },
+  continents: { title: 'Kontinentkarte', description: 'Länder erkennen oder nennen.' },
   states: { title: 'US-Bundesstaaten', description: 'Karte, Endlos & Hauptstädte' },
   neighbors: { title: 'Nachbarländer', description: 'Wer teilt eine Landgrenze?' },
   facts: { title: 'Fun Facts', description: '100 Fragen rund um die Welt.' },
@@ -18,6 +18,7 @@ export type Settings = {
   goal: number
   guessCity: boolean
   stateGame?: StateGame
+  continent?: string
 }
 export type Place = {
   id: string; name: string; level: number; capital?: string; region?: string
@@ -145,21 +146,27 @@ export function optionLabel(round: Round, place: Place) {
 }
 
 export const states = places.states
+export const continents = Object.keys(places.markers)
+export const markers: Record<string,string[]> = places.markers
+export const continentCountries = Object.fromEntries(continents.map(region =>
+  [region, places.countries.filter(c=>c.region===region)]))
+
 export type Endless = Settings & {
-  mode: 'states'
-  stateGame: 'endless'
   found: string[]
   correct: number
   attempts: number
-}
+} & ({mode:'states'; stateGame:'endless'; continent?:undefined} |
+     {mode:'continents'; continent:string; stateGame?:undefined})
 
-export function newEndless(): Endless {
-  return { mode: 'states', stateGame: 'endless', goal: states.length, level: 1,
-    guessCity: false, found: [], correct: 0, attempts: 0 }
+export function newEndless(continent?: string): Endless {
+  const initial = {level:1, guessCity:false, found:[], correct:0, attempts:0}
+  if (continent) return {...initial, mode:'continents', continent, goal:continentCountries[continent].length}
+  return { ...initial, mode: 'states', stateGame: 'endless', goal: states.length }
 }
 
 function normalize(name: string) {
-  return name.toLowerCase().normalize('NFD').replace(/[\p{M}\s’'ʻ-]/gu, '')
+  return name.toLowerCase().normalize('NFD').replace(/ß/g,'ss').replace(/&/g,'und')
+    .replace(/[\p{M}\s’'ʻ.,()–-]/gu, '')
 }
 const stateNames = new Map(states.map(state => [normalize(state.name), state]))
 for (const [alias, name] of Object.entries({
@@ -171,15 +178,46 @@ for (const [alias, name] of Object.entries({
   stateNames.set(normalize(alias), stateNames.get(normalize(name))!)
 }
 
-export function submitState(round: Endless, input: string) {
-  const state = stateNames.get(normalize(input))
+const countryNames = new Map<string, typeof places.countries[number]>()
+const languages = ['de','en'].map(lang => new Intl.DisplayNames(lang, {type:'region'}))
+const countryAliases: Record<string,string[]> = {
+  US: ['Vereinigte Staaten von Amerika','United States of America','Amerika'],
+  GB: ['UK','Großbritannien','Grossbritannien','Great Britain','Britannien'],
+  AE: ['VAE','UAE'], BA: ['Bosnien','Bosnien Herzegowina'], BY: ['Weißrussland'],
+  NL: ['Holland'], CZ: ['Tschechische Republik'], MK: ['Mazedonien'],
+  MD: ['Moldawien','Moldau'], VA: ['Vatikan','Vatican'], RU: ['Russische Föderation'],
+  CD: ['Demokratische Republik Kongo','Demokratische Republik des Kongo','Kongo Kinshasa','DRC'],
+  CG: ['Kongo','Kongo Brazzaville'], CF: ['Zentralafrika'], CI: ['Côte d’Ivoire'],
+  CV: ['Kap Verde','Kapverden'], SZ: ['Swasiland'], BW: ['Botswana'],
+  KR: ['Republik Korea'], KP: ['Demokratische Volksrepublik Korea'],
+  MM: ['Birma','Burma'], BN: ['Brunei'], TL: ['Osttimor'], TR: ['Turkey'],
+  KN: ['Saint Kitts und Nevis'], LC: ['Saint Lucia'], VC: ['Saint Vincent und die Grenadinen'],
+  TT: ['Trinidad Tobago'], FM: ['Föderierte Staaten von Mikronesien'], SB: ['Salomoninseln'],
+  PG: ['Papua Neuguinea'], ST: ['Sao Tome e Principe'], VN: ['Viet Nam'],
+}
+for (const country of places.countries) {
+  const names = [country.name, ...languages.map(lang => lang.of(country.id)!),
+    ...countryAliases[country.id] ?? []]
+  for (const name of names) {
+    countryNames.set(normalize(name), country)
+    countryNames.set(normalize(name.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue')),country)
+  }
+}
+
+export function submitName(round: Endless, input: string) {
   if (!input.trim() || round.correct === round.goal) return { round, message: '' }
-  if (!state) return { round: { ...round, attempts: round.attempts + 1 },
-    message: 'Unbekannter Bundesstaat. Prüf die Schreibweise.' }
-  if (round.found.includes(state.id)) return { round, message: state.name + ' hast du schon.' }
+  const key = normalize(input)
+  const country = round.continent ? countryNames.get(key) : undefined
+  const place = round.continent ? country : stateNames.get(key)
+  const wrong = { ...round, attempts: round.attempts + 1 }
+  if (!place) return { round: wrong, message: (round.continent ? 'Unbekanntes Land.' :
+    'Unbekannter Bundesstaat.') + ' Prüf die Schreibweise.' }
+  if (country && country.region !== round.continent)
+    return {round:wrong, message: country.name + ' zählt hier zu ' + country.region + '.'}
+  if (round.found.includes(place.id)) return { round, message: place.name + ' hast du schon.' }
   return {
-    round: { ...round, found: [state.id, ...round.found], attempts: round.attempts + 1, correct: round.correct + 1 },
-    message: state.name + ' gefunden!',
+    round: { ...round, found: [place.id, ...round.found], attempts: round.attempts + 1, correct: round.correct + 1 },
+    message: place.name + ' gefunden!',
   }
 }
 
@@ -193,8 +231,8 @@ export function illustration(round: Round) {
 export type Score = { completed: number; attempts: number; correct: number }
 export type Stats = Record<string, Score & { levels?: Record<number, Score> }>
 export function updateStats(stats: Stats, round: Round | Endless): Stats {
-  const allStates = round.stateGame === 'endless' || round.stateGame === 'capitals'
-  const key = allStates ? 'states.' + round.stateGame : round.mode
+  const fixedGoal = 'found' in round || round.stateGame === 'capitals'
+  const key = round.continent ? 'continents.' + round.continent : fixedGoal ? 'states.' + round.stateGame : round.mode
   const previous = stats[key]
   const add = (old?: Score) => ({
     completed: (old?.completed ?? 0) + 1,
@@ -202,6 +240,6 @@ export function updateStats(stats: Stats, round: Round | Endless): Stats {
     correct: (old?.correct ?? 0) + round.correct,
   })
   const row: Stats[string] = add(previous)
-  if (!allStates) row.levels = { ...previous?.levels, [round.level]: add(previous?.levels?.[round.level]) }
+  if (!fixedGoal) row.levels = { ...previous?.levels, [round.level]: add(previous?.levels?.[round.level]) }
   return { ...stats, [key]: row }
 }

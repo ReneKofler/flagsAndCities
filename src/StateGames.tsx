@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { ArrowRight, Check, Infinity as InfinityIcon, Landmark, Map, Target } from 'lucide-react'
-import { states, submitState, type Endless, type StateGame } from './game.ts'
+import { continentCountries, continents, markers, states, submitName, type Endless, type StateGame } from './game.ts'
 
 const variants = [
   { id: 'map', label: 'Karte', icon: Map },
@@ -31,13 +31,46 @@ export function StateOptions({ variant, select, saved }: {
   </fieldset>
 }
 
+export function ContinentOptions({ continent, select, saved }: {
+  continent?: string; select: (region?: string) => void; saved: Record<string,Endless>
+}) {
+  return <>
+    <fieldset>
+      <legend>Spielvariante</legend>
+      <div className="segments continent-variants">
+        <button type="button" aria-pressed={!continent} onClick={() => select()}>
+          <Map size={19}/>Klassisch</button>
+        <button type="button" aria-pressed={!!continent} onClick={() => select(continent ?? 'Europa')}>
+          <InfinityIcon size={21}/>Endlos</button>
+      </div>
+    </fieldset>
+    {continent && <fieldset>
+      <legend>Kontinent wählen</legend>
+      <div className="segments regions">
+        {continents.map(region => {
+          const progress = saved[region]?.correct
+          const count = continentCountries[region].length
+          return <button type="button" key={region} aria-pressed={region===continent} onClick={()=>select(region)}>
+            {region}<small>{progress ? progress + ' von ' + count + ' gefunden' : count + ' Länder'}</small>
+          </button>
+        })}
+      </div>
+      <p className="variant-info">Gib alle Ländernamen ohne Zeitlimit ein. Dein Fortschritt bleibt pro Kontinent gespeichert.</p>
+    </fieldset>}
+  </>
+}
+
 export function EndlessQuiz({ round, update }: { round: Endless; update: (next: Endless) => void }) {
   const field = useRef<HTMLInputElement>(null)
   const [feedback, setFeedback] = useState({ text: '', style: '' })
-  const { found, correct, goal } = round
+  const { found, correct, goal, continent } = round
+  const entries = continent ? continentCountries[continent] : states
+  const label = continent ? 'Land' : 'Bundesstaat'
+  const map = continent ? './generated/endless/' + continent + '.svg#' : './generated/USA.svg#'
+  const color = (id: string) => found[0] === id ? 'latest' : found.includes(id) ? 'found' : undefined
   function submit() {
     const input = field.current!
-    const result = submitState(round, input.value)
+    const result = submitName(round, input.value)
     const success = result.round.correct > correct
     const invalid = !success && result.round !== round
     setFeedback({ text: result.message, style: success ? 'positive' : invalid ? 'negative' : '' })
@@ -47,19 +80,21 @@ export function EndlessQuiz({ round, update }: { round: Endless; update: (next: 
     if (result.round !== round) update(result.round)
   }
   return <main className="panel quiz endless">
-    <div className="quiz-top"><span><InfinityIcon size={21}/> USA · Endlos</span>
+    <div className="quiz-top"><span><InfinityIcon size={21}/> {continent ?? 'USA'} · Endlos</span>
       <strong><Target size={19}/> {correct} / {goal}</strong>
     </div>
     <div className="track"><div style={{width: correct / goal * 100 + '%'}}/></div>
-    <h1>Nenne alle 50 Bundesstaaten</h1>
+    <h1>Nenne alle {goal} {continent ? 'Länder' : 'Bundesstaaten'}</h1>
     <figure>
-      <svg viewBox="0 0 800 560" role="img" aria-label="USA mit den bereits gefundenen Bundesstaaten">
-        {states.map(({id}) => <use key={id} href={'./generated/USA.svg#state-' + id}
-          className={found[0] === id ? 'latest' : found.includes(id) ? 'found' : undefined}/>)}
+      <svg viewBox="0 0 800 560" role="img" aria-label={continent ? continent + ' mit den gefundenen Ländern' : 'USA mit den gefundenen Bundesstaaten'}>
+        {entries.map(({id}) => <use key={id} href={map+(continent ? 'shape-' : 'state-')+id}
+          className={color(id)}/>)}
+        {continent && markers[continent].map(id =>
+          <use key={'dot-'+id} href={map+'dot-'+id} className={color(id)}/>)}
       </svg>
     </figure>
     <form className="state-entry" onSubmit={e => { e.preventDefault(); submit() }}>
-      <input ref={field} aria-label="Bundesstaat" placeholder="Bundesstaat eingeben" autoFocus
+      <input ref={field} aria-label={label} placeholder={label+' eingeben'} autoFocus
         autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="send" maxLength={60}/>
       <button className="primary" aria-label="Antwort prüfen" onPointerDown={e => e.preventDefault()}>
         <ArrowRight/>
@@ -69,7 +104,7 @@ export function EndlessQuiz({ round, update }: { round: Endless; update: (next: 
     {correct > 0 && <section>
       <h2>Gefunden</h2>
       <ul>{found.map(id => <li key={id}><Check size={14} strokeWidth={3}/>
-        {states.find(s => s.id === id)?.name}</li>)}</ul>
+        {entries.find(s => s.id === id)?.name}</li>)}</ul>
     </section>}
   </main>
 }

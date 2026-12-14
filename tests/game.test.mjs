@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync } from 'node:fs'
-import { answerQuestion, illustration, modes, newEndless, nextQuestion, optionLabel, pool, submitState, updateStats } from '../src/game.ts'
+import { answerQuestion, continentCountries, continents, illustration, markers, modes, newEndless, nextQuestion, optionLabel, pool, submitName, updateStats } from '../src/game.ts'
 
 for (const mode of Object.keys(modes)) {
   test(mode + ': all difficulty levels cycle without repeats and offer four choices', () => {
@@ -105,16 +105,52 @@ test('neighbor questions have exactly one bordering answer', () => {
 
 test('endless accepts normalized names, ignores repeats and completes at 50', () => {
   let round = newEndless()
-  round = submitState(round, '  KalIFOrnien  ').round
-  round = submitState(round, 'New-York').round
-  round = submitState(round, 'Washington, D.C.').round
+  round = submitName(round, '  KalIFOrnien  ').round
+  round = submitName(round, 'New-York').round
+  round = submitName(round, 'Washington, D.C.').round
   assert.equal(round.correct,2)
   assert.equal(round.attempts,3)
-  for (const state of pool('states')) round = submitState(round, state.name).round
+  for (const state of pool('states')) round = submitName(round, state.name).round
   assert.equal(round.correct,50)
   assert.equal(new Set(round.found).size,50)
   assert.equal(round.attempts,51)
   assert.equal(updateStats({},round)['states.endless'].completed,1)
+})
+
+test('all 194 country names and their map shapes work in continent recall', () => {
+  const found = new Set()
+  assert.equal(continents.length,6)
+  for (const continent of continents) {
+    let round = newEndless(continent)
+    const countries = continentCountries[continent]
+    assert.equal(round.goal,countries.length)
+    const svg = readFileSync('public/generated/endless/'+continent+'.svg','utf8')
+    for (const country of countries) {
+      assert.ok(svg.includes('id="shape-'+country.id+'"'))
+      if (markers[continent].includes(country.id)) assert.ok(svg.includes('id="dot-'+country.id+'"'))
+      round = submitName(round,country.name.toUpperCase()).round
+      assert.equal(round.found[0],country.id, country.name)
+      found.add(country.id)
+    }
+    assert.equal(round.correct,round.goal)
+    assert.equal(round.attempts,round.goal)
+    assert.equal(updateStats({},round)['continents.'+continent].completed,1)
+  }
+  assert.equal(found.size,194)
+})
+
+test('country aliases cannot score twice or across continents', () => {
+  const first = submitName(newEndless('Europa'),' Oesterreich ').round
+  assert.equal(first.found[0],'AT')
+  assert.equal(submitName(first,'Austria').round, first)
+  assert.equal(submitName(first,'Österreich').round, first)
+  assert.equal(submitName(first,'UK').round.found[0],'GB')
+  const wrong = submitName(first,'Kanada')
+  assert.match(wrong.message,/Nordamerika/)
+  assert.equal(wrong.round.correct,1)
+  assert.equal(wrong.round.attempts,2)
+  assert.equal(submitName(newEndless('Nordamerika'),'U.S.A.').round.found[0],'US')
+  assert.equal(submitName(newEndless('Ozeanien'),'Tuvalu').round.found[0],'TV')
 })
 
 test('all 50 state capitals are asked, missed capitals are retried', () => {

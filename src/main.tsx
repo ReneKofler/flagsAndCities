@@ -5,10 +5,10 @@ import {
   House, Minus, Moon, Play, Plus, RotateCcw, Sun, Target, Trophy, Volume2, VolumeX, X,
 } from 'lucide-react'
 import {
-  answerQuestion, illustration, modes, newEndless, nextQuestion, optionLabel, updateStats,
+  answerQuestion, continents, illustration, modes, newEndless, nextQuestion, optionLabel, updateStats,
   type Endless, type Mode, type Place, type Round, type Score, type Settings, type Stats,
 } from './game.ts'
-import { EndlessQuiz, StateOptions } from './StateGames'
+import { ContinentOptions, EndlessQuiz, StateOptions } from './StateGames'
 import { Scenery, Sparkles } from './Scenery'
 import { play } from './sound'
 import '@fontsource-variable/nunito'
@@ -93,23 +93,26 @@ function Modal({ close, children }: { close: () => void; children: ReactNode }) 
   </dialog>
 }
 
-function Setup({ mode, settings, start, saved }: {
+function Setup({ mode, settings, start, saved, savedRegions }: {
   mode: Mode; settings: Settings; start: (s: Settings, reset?: boolean) => void; saved: number
+  savedRegions: Record<string,Endless>
 }) {
   const [level, setLevel] = useState(settings.level)
   const [goal, setGoal] = useState(String(settings.goal))
   const [guessCity, setGuessCity] = useState(settings.guessCity)
   const [variant, setVariant] = useState(settings.stateGame ?? 'map')
+  const [continent, setContinent] = useState(settings.continent)
   const stateGame = mode === 'states' ? variant : undefined
-  const allStates = stateGame && stateGame !== 'map'
-  const resume = stateGame === 'endless' && saved > 0
-  const valid = allStates || (Number.isInteger(+goal) && +goal >= 1 && +goal <= 100)
-  const config = {level, goal: allStates ? settings.goal : +goal, guessCity, stateGame}
+  const fixedGoal = !!continent || (!!stateGame && stateGame !== 'map')
+  const resume = continent ? savedRegions[continent]?.correct > 0 : stateGame === 'endless' && saved > 0
+  const valid = fixedGoal || (Number.isInteger(+goal) && +goal >= 1 && +goal <= 100)
+  const config = {level, goal: fixedGoal ? settings.goal : +goal, guessCity, stateGame, continent}
   return <form onSubmit={e => { e.preventDefault(); if (valid) start(config) }}>
     <Artwork mode={mode}/>
     <div className="form-content">
       <h2 id="modal-heading">{modes[mode].title}</h2>
       {stateGame && <StateOptions variant={stateGame} select={setVariant} saved={saved}/>}
+      {mode === 'continents' && <ContinentOptions continent={continent} select={setContinent} saved={savedRegions}/>}
       {mode === 'capitals' && <fieldset>
         <legend>Was möchtest du erraten?</legend>
         <div className="segments">
@@ -117,7 +120,7 @@ function Setup({ mode, settings, start, saved }: {
             aria-pressed={guessCity === !!i} onClick={() => setGuessCity(!!i)}>{label}</button>)}
         </div>
       </fieldset>}
-      {!allStates && <><fieldset>
+      {!fixedGoal && <><fieldset>
         <legend>Schwierigkeit</legend>
         <div className="segments">
           {levels.map((label,i) => <button type="button" key={label} aria-pressed={level === i+1}
@@ -150,6 +153,7 @@ function Setup({ mode, settings, start, saved }: {
 function Statistics({ stats }: { stats: Stats }) {
   const completed = Object.values(stats).reduce((sum, s) => sum + s.completed, 0)
   const rate = (score?: Score) => score?.attempts ? Math.round(score.correct/score.attempts*100)+' %' : '–'
+  const playedRegions = continents.filter(name=>stats['continents.'+name])
   const hasLegacy = modeKeys.some(mode => {
     const row = stats[mode]
     return row && row.completed > Object.values(row.levels ?? {}).reduce((sum,s) => sum+s.completed, 0)
@@ -171,6 +175,9 @@ function Statistics({ stats }: { stats: Stats }) {
       <tr className="all-states"><th colSpan={5}>Alle 50 Bundesstaaten · ohne Stufen</th></tr>
       <tr><th colSpan={4} scope="row">USA · Endlos</th><td>{rate(stats['states.endless'])}</td></tr>
       <tr><th colSpan={4} scope="row">USA · Hauptstädte</th><td>{rate(stats['states.capitals'])}</td></tr>
+      {playedRegions.length > 0 && <tr className="all-states"><th colSpan={5}>Kontinentkarte · Endlos</th></tr>}
+      {playedRegions.map(region=><tr key={region}><th colSpan={4} scope="row">{region}</th>
+        <td>{rate(stats['continents.'+region])}</td></tr>)}
       </tbody>
     </table>
     <p>Trefferquote auf diesem Gerät</p>
@@ -242,6 +249,7 @@ function App() {
   const [panel, setPanel] = useState<Panel>()
   const [round, setRound] = useState<Round | Endless>()
   const [saved, saveEndless] = useLocal<Endless | null>('states.endless', null)
+  const [savedRegions, saveRegions] = useLocal<Record<string,Endless>>('continents.endless', {})
   const [finished, setFinished] = useState(false)
   const leaving = useRef(false)
   const [sound, setSound] = useLocal('sound', true)
@@ -267,15 +275,25 @@ function App() {
     history.pushState({geo:'panel'}, '')
     setPanel(value)
   }
+  function saveProgress(game: Endless) {
+    const active = game.correct > 0 && game.correct < game.goal
+    if (game.mode === 'states') return saveEndless(active ? game : null)
+    const next = {...savedRegions}
+    if (active) next[game.continent] = game
+    else delete next[game.continent]
+    saveRegions(next)
+  }
   function start(mode: Mode, s: Settings, reset = false) {
-    const config = {goal:s.goal, level:s.level, guessCity:s.guessCity, stateGame:s.stateGame}
+    const config = {goal:s.goal, level:s.level, guessCity:s.guessCity, stateGame:s.stateGame, continent:s.continent}
     if (!reset) saveSettings({ ...settings, [mode]: config })
     history.replaceState({geo:'round'}, '')
     setPanel(undefined)
     setFinished(false)
-    if (s.stateGame === 'endless') {
-      if (reset) saveEndless(null)
-      setRound(!reset && saved ? saved : newEndless())
+    if (s.stateGame === 'endless' || s.continent) {
+      const progress = s.continent ? savedRegions[s.continent] : saved
+      const game = !reset && progress ? progress : newEndless(s.continent)
+      if (reset) saveProgress(game)
+      setRound(game)
     } else setRound(nextQuestion(mode, config))
     window.scrollTo(0,0)
   }
@@ -303,7 +321,7 @@ function App() {
     setRound(updated)
     const done = updated.correct === round.goal
     if ('found' in updated) {
-      saveEndless(done ? null : updated)
+      saveProgress(updated)
       if (done) {
         setFinished(true)
         window.scrollTo(0,0)
@@ -345,10 +363,11 @@ function App() {
     {!round ? <Home open={openPanel}/> : finished ?
       <main className="summary panel">
         <Trophy className="trophy" size={72}/><h1>Ziel erreicht!</h1>
-        <p>{round.stateGame === 'endless' ? 'USA · Endlos' : round.stateGame === 'capitals'
+        <p>{'found' in round ? (round.continent ?? 'USA') + ' · Endlos' : round.stateGame === 'capitals'
           ? 'USA · Hauptstädte' : modes[round.mode].title + ' · ' + levels[round.level-1]}</p>
         <div className="score">{Math.round(round.correct/round.attempts*100)} %</div>
-        <p>{'found' in round ? 'Alle 50 Bundesstaaten gefunden!' : round.correct + ' von ' + round.attempts + ' richtig beantwortet'}</p>
+        <p>{'found' in round ? 'Alle ' + round.goal + (round.continent ? ' Länder' : ' Bundesstaaten') + ' gefunden!'
+          : round.correct + ' von ' + round.attempts + ' richtig beantwortet'}</p>
         <button className="primary" onClick={() => start(round.mode, round, true)}><RotateCcw size={20}/>Nochmal spielen</button>
         <button className="secondary" onClick={exitRound}><House size={20}/>Zur Spielauswahl</button>
       </main> : 'found' in round ? <EndlessQuiz round={round} update={record}/> :
@@ -357,7 +376,7 @@ function App() {
       {panel === 'maps' ? <MapPicker select={setPanel}/> : panel === 'stats' ? <Statistics stats={stats}/> : panel === 'leave' ?
         <section className="summary">
           <Flag size={40}/><h2 id="modal-heading">Runde beenden?</h2>
-          <p>{round?.stateGame === 'endless' ? 'Du kannst diese Runde später hier fortsetzen.' :
+          <p>{round && 'found' in round ? 'Du kannst diese Runde später hier fortsetzen.' :
             round?.correct === round?.goal ? 'Dein Ergebnis wurde gespeichert.' : 'Dein Fortschritt in dieser Runde geht verloren.'}</p>
           <button className="primary" onClick={closePanel}>Weiterspielen</button>
           <button className="secondary" onClick={() => { leaving.current = true; history.back() }}>Runde beenden</button>
@@ -365,7 +384,7 @@ function App() {
         <>
           {(panel==='outlines' || panel==='states') &&
             <button className="icon close back" aria-label="Zur Kartenauswahl" onClick={()=>setPanel('maps')}><ArrowLeft/></button>}
-          <Setup key={panel} mode={panel} settings={settings[panel] ?? defaults} saved={saved?.correct ?? 0}
+          <Setup key={panel} mode={panel} settings={settings[panel] ?? defaults} saved={saved?.correct ?? 0} savedRegions={savedRegions}
             start={(s,reset) => start(panel, s, reset)}/>
         </>}
     </Modal>}

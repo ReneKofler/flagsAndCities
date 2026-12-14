@@ -6,7 +6,7 @@ import usa from 'us-atlas/states-albers-10m.json' with { type: 'json' }
 import stateCapitals from './state-capitals.json' with { type: 'json' }
 
 const out = 'public/generated'
-for (const dir of ['src/generated', out + '/flags', out + '/outlines', out + '/licenses']) {
+for (const dir of ['src/generated', out + '/flags', out + '/outlines', out + '/licenses', out + '/endless']) {
   mkdirSync(dir, { recursive: true })
 }
 for (const pkg of ['react', 'react-dom', 'lucide-react', 'us-atlas', 'world-atlas', 'flag-icons', '@fontsource-variable/nunito', '@fontsource-variable/baloo-2']) {
@@ -86,12 +86,15 @@ const mainland = {
   NZ: ([x,y]) => x > 160 && y > -48, AU: ([x,y]) => x > 110 && x < 155 && y < -9 && y > -45, GB: ([,y]) => y > 49,
   CL: ([x]) => x > -80, JP: ([,y]) => y > 26,
 }
-for (const country of countries) {
+function localGeometry(country, filter = mainland[country.id]) {
   const shape = worldFeatures.find(f => f.id === country.number)?.geometry
-  if (!shape || 'AD AG BB BH DM FM GD KI KN LC LI MC MH MV NR PW SG SM ST TO TV VA VC SC MT'.split(' ').includes(country.id)) continue
-  const geometry = mainland[country.id] && shape.type === 'MultiPolygon'
-    ? { ...shape, coordinates: shape.coordinates.filter(p => mainland[country.id](p[0][0])) }
+  return filter && shape?.type === 'MultiPolygon'
+    ? { ...shape, coordinates: shape.coordinates.filter(p => filter(p[0][0])) }
     : shape
+}
+for (const country of countries) {
+  const geometry = localGeometry(country)
+  if (!geometry || 'AD AG BB BH DM FM GD KI KN LC LI MC MH MV NR PW SG SM ST TO TV VA VC SC MT'.split(' ').includes(country.id)) continue
   const [lon,lat] = geoCentroid(geometry)
   const projection = (Math.abs(lat) > 50 || country.id === 'CA'
     ? geoAzimuthalEqualArea().rotate([-lon,-lat]) : geoMercator().rotate([-lon,0]))
@@ -135,12 +138,52 @@ function writeRegion(name, features, projection) {
     @media(prefers-color-scheme:dark){g{fill:#5279a9;stroke:#182f4b}g:target{fill:#ff8054;stroke:#ff9465}circle{stroke:#ff9465}}</style>
     ${paths.join('\n')}</svg>`)
 }
+// Fit a separate, unclipped map to all countries in the text game. Small
+// islands and microstates need visible dots even at phone resolution.
+function writeRecallMap(name, lon, lat) {
+  const parts = countries.filter(c => c.region === name).map(c => {
+    const geometry = c.id === 'TV' ? { type: 'Point', coordinates: [179.2,-8.5] }
+      : localGeometry(c, c.id === 'US' ? ([,y]) => y > 24 : undefined)
+    if (!geometry) throw new Error('Missing shape for ' + c.name)
+    return { id:c.id, geometry }
+  })
+  const projection = geoAzimuthalEqualArea().rotate([-lon,-lat]).fitExtent([[20,20],[780,540]], {
+    type:'GeometryCollection', geometries: parts.map(p=>p.geometry),
+  })
+  const path = geoPath(projection).digits(1)
+  const dots = []
+  const shapes = parts.map(({id,geometry}) => {
+    const area = path.area(geometry)
+    const d = path(geometry)
+    if (!d || d.includes('NaN')) throw new Error('Invalid map path for ' + id)
+    if (area < 180) {
+      // Separate tightly clustered markers, especially in the Caribbean.
+      const [x,y] = path.centroid(geometry)
+      let cx = x, cy = y
+      for (let i=1; dots.some(p=>Math.hypot(p.cx-cx,p.cy-cy)<17); i++) {
+        cx = x + 3*Math.sqrt(i)*Math.cos(i*2.4)
+        cy = y + 3*Math.sqrt(i)*Math.sin(i*2.4)
+      }
+      dots.push({id,cx,cy})
+    }
+    return `<path id="shape-${id}" d="${d}"/>`
+  })
+  const markers = dots.map(({id,cx,cy}) => {
+    if (!(cx>8 && cy>8 && cx<792 && cy<552)) throw new Error('Invalid marker for ' + id)
+    return `<circle id="dot-${id}" cx="${Math.round(cx)}" cy="${Math.round(cy)}" r="8"/>`
+  })
+  writeFileSync(out + '/endless/' + name + '.svg',
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">${[...shapes,...markers].join('\n')}</svg>`)
+  return dots.map(dot=>dot.id)
+}
+const markers = {}
 for (const [name,[lon,lat,scale]] of Object.entries(regions)) {
+  markers[name] = writeRecallMap(name,lon,lat)
   const projection = geoAzimuthalEqualArea().rotate([-lon,-lat]).scale(scale).translate([400,280])
     .clipAngle(105).clipExtent([[0,0],[800,560]])
   writeRegion(name, worldFeatures, projection)
 }
 const usProjection = geoIdentity().fitExtent([[12,12],[788,548]], {type:'FeatureCollection', features:states})
 writeRegion('USA', states, usProjection)
-writeFileSync('src/generated/places.json', JSON.stringify({countries,states:stateList}))
+writeFileSync('src/generated/places.json', JSON.stringify({countries,states:stateList,markers}))
 console.log(countries.length, 'countries,', countries.filter(c=>c.outline).length, 'outlines,', countries.filter(c=>c.map).length, 'map locations,', states.length, 'US states')

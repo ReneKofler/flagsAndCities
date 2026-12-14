@@ -7,7 +7,7 @@ Mobil optimiertes Geografiequiz auf Deutsch mit React, TypeScript und Vite.
 | Flaggen | Zum ausgeschriebenen Land die Flagge finden | 194 Staaten |
 | Hauptstädte | Land zur Stadt oder Stadt zum Land finden | 185 Paare |
 | Karten | Länderumrisse oder US-Bundesstaaten spielen | 168 Umrisse und 50 Staaten |
-| Kontinentkarte | Das markierte Land erkennen | 138 Länder auf sechs Karten |
+| Kontinentkarte | Markierte Länder erkennen oder alle Länder eines Kontinents nennen | 138 Länder im klassischen Quiz, 194 im Endlosmodus |
 | Nachbarländer | Unter vier Ländern das mit einer gemeinsamen Landgrenze finden | 155 Ausgangsländer |
 | Fun Facts | Fragen zu Ländern, Städten und Flaggen beantworten | 34 leichte, 33 mittlere und 33 schwere Fragen |
 
@@ -18,6 +18,10 @@ Unter **Karten → US-Bundesstaaten** stehen drei Varianten zur Auswahl.
 - **Karte** zeigt den gesuchten Bundesstaat auf der Karte.
 - **Endlos** nimmt die 50 Namen in beliebiger Reihenfolge als Text entgegen. Zum Bestätigen dient die Eingabetaste oder der Pfeil. Doppelte Namen werden ignoriert. Der Browser speichert den Zwischenstand.
 - **Hauptstädte** fragt alle 50 Staaten einmal ab und wiederholt danach nur verfehlte Zuordnungen, bis jede Hauptstadt richtig gewählt wurde.
+
+Unter **Kontinentkarte → Endlos** wählst du einen Kontinent und gibst die Ländernamen in beliebiger Reihenfolge ein. Bestätige mit Enter oder dem Pfeil. Die Karte färbt gefundene Länder ein. Kleine Staaten und Inseln haben zusätzlich einen Punkt. Deutsche und englische Namen sowie geläufige Schreibvarianten zählen. Doppelte Eingaben ändern die Trefferquote nicht. Der Browser speichert angefangene Runden und abgeschlossene Ergebnisse pro Kontinent getrennt.
+
+Die Zuordnung folgt der Länderliste des Spiels. Jedes Land kommt genau einmal vor. Europa hat 43 Länder, Afrika 54, Asien 48, Nordamerika 23, Südamerika 12 und Ozeanien 14. Russland, die Türkei und Zypern zählen hier zu Asien. Nordamerika schließt Mittelamerika und die Karibik ein.
 
 Die Seite übernimmt beim ersten Besuch das helle oder dunkle Design des Geräts. Die eigene Auswahl, Ton, Rundeneinstellungen und die Statistik abgeschlossener Runden bleiben in diesem Browser gespeichert. Die Trefferquote zeigt richtige Antworten geteilt durch alle gewerteten Versuche. Ältere Runden ohne gespeicherte Schwierigkeit zählen nur zur Gesamtquote. Die beiden US-Varianten über alle 50 Staaten haben separate Einträge ohne Schwierigkeitsstufe.
 
