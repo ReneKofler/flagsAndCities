@@ -90,7 +90,13 @@ header {
 .card-text h2 { font-size: clamp(18px,5.25vw,23px); line-height: 1.12 }
 .card-text p { font-size: clamp(12px,3.2vw,14px); margin-top: 3px; font-weight: 700 }
 .arrow { width: 34px; height: 34px; background: var(--light); color: var(--accent); border-radius: 50%; flex-shrink: 0 }
-.random { margin: clamp(22px,3.5svh,36px) auto 0; font-size: 16px; gap: 10px; height: 48px; padding: 0 22px }
+.home-actions { margin: clamp(22px,3.5svh,36px) auto 0; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center }
+.home-actions .soft { font-size: 16px; gap: 10px; height: 48px; padding: 0 22px }
+.home-actions .install { background: #226ceb; color: white; box-shadow: 0 3px #1450b9 }
+.home-actions .install svg { color: inherit }
+@media (max-width: 460px) {
+  .home-actions:has(.install) .soft { padding: 0 12px; gap: 6px; font-size: 14px }
+}
 .random svg { transform: rotate(-9deg) }
 .scenery { position: absolute; z-index: -1; inset: 0; pointer-events: none; overflow: hidden }
 .plane,.balloon { display: none; position: absolute }
@@ -236,7 +242,7 @@ figcaption { position: absolute; background: #ffffffed; left: 5px; bottom: 5px; 
   .card-text h2 { font-size: clamp(21px,2.12vw,26px) }
   .card-text p { font-size: clamp(12px,1.23vw,15px); margin-top: 2px }
   .arrow { width: 38px; height: 38px }
-  .random { font-size: 17px; padding: 0 24px; height: 50px }
+  .home-actions .soft { font-size: 17px; padding: 0 24px; height: 50px }
 }
 @media (min-width: 840px) and (max-width: 1030px) {
   .cards { gap: 18px }
@@ -251,7 +257,7 @@ figcaption { position: absolute; background: #ffffffed; left: 5px; bottom: 5px; 
   .plane { top: 53px }
   .balloon { top: 75px }
   .card-text { padding-block: 12px }
-  .random { margin-top: 24px }
+  .home-actions { margin-top: 24px }
   .panel { margin-top: 8px; padding: 20px }
   .question p { padding-top: 0 }
   .answers.flags img { width: min(100%, 24svh) }
@@ -260,7 +266,7 @@ figcaption { position: absolute; background: #ffffffed; left: 5px; bottom: 5px; 
   .card:hover { transform: translateY(-5px); box-shadow: 0 5px #bdd6ed, 0 14px 25px #3a658c20 }
   .card:hover img { transform: scale(1.05) rotate(-3deg) }
   .soft:hover, .close:hover { transform: translateY(-2px); background: #fafcff }
-  .primary:hover { background: #155fe3 }
+  .primary:hover, .home-actions .install:hover { background: #155fe3 }
   .answers button:enabled:hover, fieldset button:not([aria-pressed=true]):hover { border-color: #7aaff7; background: #eff7ff }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -308,6 +314,8 @@ figcaption { position: absolute; background: #ffffffed; left: 5px; bottom: 5px; 
   background: #23395a; color: #ebf4ff; box-shadow: 0 3px #081630, inset 0 0 0 1px #ffffff12;
 }
 [data-theme=dark] .soft svg { color: #8cbeff }
+[data-theme=dark] .home-actions .install { background: #226ceb; box-shadow: 0 3px #1042a0 }
+[data-theme=dark] .home-actions .install svg { color: white }
 [data-theme=dark] .soft .lucide-sun { color: #ffd26b }
 [data-theme=dark] :is(.card, .panel, dialog) {
   background: var(--surface);

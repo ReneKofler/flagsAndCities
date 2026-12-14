@@ -25,6 +25,12 @@ Die Zuordnung folgt der Länderliste des Spiels. Jedes Land kommt genau einmal v
 
 Die Seite übernimmt beim ersten Besuch das helle oder dunkle Design des Geräts. Die eigene Auswahl, Ton, Rundeneinstellungen und die Statistik abgeschlossener Runden bleiben in diesem Browser gespeichert. Die Trefferquote zeigt richtige Antworten geteilt durch alle gewerteten Versuche. Ältere Runden ohne gespeicherte Schwierigkeit zählen nur zur Gesamtquote. Die beiden US-Varianten über alle 50 Staaten haben separate Einträge ohne Schwierigkeitsstufe.
 
+## Auf Android installieren
+
+Öffne [GeoQuiz](https://flags-and-cities.vercel.app/) in Chrome. Tippe auf „Installieren“, sobald Chrome die Installation anbietet. Alternativ öffne das Dreipunkt-Menü und wähle „Installieren und Verknüpfung erstellen“ → „Installieren“. Die [Chrome-Hilfe](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=de) beschreibt die Schritte.
+
+Beim ersten Start benötigt GeoQuiz eine Internetverbindung. Sobald der Service Worker die Inhalte gespeichert hat, stehen auch zuvor ungespielte Runden offline zur Verfügung. Beim nächsten Onlinebesuch kann Chrome eine neue Version im Hintergrund laden. Aktive Runden werden nicht automatisch neu geladen.
+
 ## Lokal starten
 
 Node.js 22.18 oder neuer und npm verwenden.
@@ -40,9 +46,12 @@ npm run dev
 npm test
 npm run build
 npm run test:ui
+npm run test:pwa
 ```
 
 Die UI-Tests starten eine temporäre Vorschau des Builds und verwenden Playwright mit installiertem Google Chrome. Mit der Umgebungsvariable `BROWSER_CHANNEL` lässt sich ein anderer installierter Chromium-Kanal auswählen.
+
+Der PWA-Test prüft das Manifest, die Symbole und Chromes Installierbarkeitsprüfung in einem temporären Profil. Er simuliert den Installationsdialog und startet den Build ohne Netzwerk neu. Mit `PWA_URL` lässt sich dieselbe Prüfung gegen die öffentliche HTTPS-Adresse ausführen. Für lokale Offline-Tests den Produktionsbuild über `npm run preview` öffnen. Im Entwicklungsserver ist der Service Worker deaktiviert.
 
 ## Vercel
 

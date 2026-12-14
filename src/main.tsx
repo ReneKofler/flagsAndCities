@@ -10,6 +10,7 @@ import {
 } from './game.ts'
 import { ContinentOptions, EndlessQuiz, StateOptions } from './StateGames'
 import { Scenery, Sparkles } from './Scenery'
+import { InstallButton } from './install'
 import { play } from './sound'
 import '@fontsource-variable/nunito'
 import '@fontsource-variable/baloo-2'
@@ -59,9 +60,12 @@ function Home({ open }: { open: (mode: Tile) => void }) {
         </div>
       </button>)}
     </div>
-    <button className="soft random" onClick={() => open(modeKeys[Math.floor(Math.random()*modeKeys.length)])}>
-      <Dices size={23} strokeWidth={2.5}/> Zufälliger Modus
-    </button>
+    <div className="home-actions">
+      <button className="soft random" onClick={() => open(modeKeys[Math.floor(Math.random()*modeKeys.length)])}>
+        <Dices size={23} strokeWidth={2.5}/> Zufälliger Modus
+      </button>
+      <InstallButton/>
+    </div>
   </main>
 }
 

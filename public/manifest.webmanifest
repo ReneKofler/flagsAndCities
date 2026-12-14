@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "GeoQuiz – Spielerisch die Welt entdecken",
+  "short_name": "GeoQuiz",
+  "description": "Teste dein Wissen über Länder, Flaggen und Hauptstädte in sechs Spielmodi. Spiele auch offline und behalte deine Fortschritte.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e7f6ff",
+  "theme_color": "#e7f6ff",
+  "categories": ["education", "games"],
+  "icons": [
+    { "src": "./icons/geoquiz-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/geoquiz-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/geoquiz-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

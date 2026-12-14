@@ -4,9 +4,10 @@
   "scripts": {
     "assets": "node scripts/assets.mjs",
     "dev": "npm run assets && vite",
-    "build": "npm run assets && tsc --noEmit && vite build",
+    "build": "npm run assets && tsc --noEmit && vite build && node scripts/pwa.mjs",
     "test": "npm run assets && node --experimental-strip-types --test tests/game.test.mjs",
     "test:ui": "node tests/ui.mjs",
+    "test:pwa": "node tests/pwa.mjs",
     "preview": "vite preview"
   },
   "repository": {
