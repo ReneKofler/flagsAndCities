@@ -2,6 +2,8 @@
 
 Mobil optimiertes Geografiequiz auf Deutsch mit React, TypeScript und Vite.
 
+Die [Ideen für mögliche Verbesserungen](VERBESSERUNGEN.md) sammeln wir zur Diskussion, bis weiteres Feedback zur Grundversion vorliegt.
+
 | Spielmodus | Aufgabe | Umfang |
 | --- | --- | --- |
 | Flaggen | Zum ausgeschriebenen Land die Flagge finden | 194 Staaten |
